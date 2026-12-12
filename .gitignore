@@ -1,0 +1,9 @@
+# Local tool metadata
+.freebuff/
+
+# OS junk
+.DS_Store
+Thumbs.db
+
+# Logs
+*.log

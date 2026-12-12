@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>REPUTATION — Vertical Slice</title>
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<canvas id="stage"></canvas>
+
+<div id="hud" class="hidden">
+  <div class="hud-corner tl">
+    <div class="card identity">
+      <div class="idrow">
+        <span class="tag">CITIZEN</span>
+        <span id="hud-name" class="name">Alex Reyes</span>
+      </div>
+      <div class="money" id="hud-money">$9,500</div>
+      <div class="bars">
+        <div class="bar">
+          <label>STANDING</label>
+          <div class="track"><i id="bar-civic" class="civic"></i></div>
+          <b id="val-civic">42</b>
+        </div>
+        <div class="bar">
+          <label>NOTORIETY</label>
+          <div class="track"><i id="bar-noto" class="noto"></i></div>
+          <b id="val-noto">0</b>
+        </div>
+        <div class="bar">
+          <label>HEAT</label>
+          <div class="track"><i id="bar-heat" class="heat"></i></div>
+          <b id="val-heat">0</b>
+        </div>
+      </div>
+    </div>
+    <div class="card needs">
+      <div class="meter"><label>ENERGY</label><div class="track"><i id="bar-energy"></i></div></div>
+      <div class="meter"><label>FOOD</label><div class="track"><i id="bar-hunger"></i></div></div>
+      <div class="meter"><label>HYGIENE</label><div class="track"><i id="bar-hygiene"></i></div></div>
+      <div class="loc" id="hud-loc">DOWNTOWN</div>
+    </div>
+  </div>
+
+  <div class="hud-corner tc">
+    <div class="card clock">
+      <div id="hud-time">08:00</div>
+      <div class="sub" id="hud-day">DAY 1 · MONDAY</div>
+      <div class="modes" id="speed-modes">
+        <button data-speed="0" title="Pause">II</button>
+        <button data-speed="1" class="on" title="Normal">1x</button>
+        <button data-speed="4" title="Fast">4x</button>
+        <button data-speed="12" title="Very fast">12x</button>
+      </div>
+    </div>
+    <div class="prompt hidden" id="prompt"><kbd>E</kbd><span id="prompt-text"></span></div>
+  </div>
+
+  <div class="hud-corner tr">
+    <div class="card mapcard">
+      <canvas id="minimap" width="220" height="220"></canvas>
+      <div class="mapfoot">
+        <span id="hud-district">DOWNTOWN</span>
+        <div class="mapbtns">
+          <button id="save-game" class="mini">SAVE</button>
+          <button id="open-map" class="mini">MAP <kbd>M</kbd></button>
+        </div>
+      </div>
+    </div>
+    <div class="tabs" id="tabs">
+      <button data-panel="market">MARKET <kbd>B</kbd></button>
+      <button data-panel="cases">CASES <kbd>C</kbd></button>
+      <button data-panel="jobs">JOBS <kbd>J</kbd></button>
+      <button data-panel="help">HELP <kbd>H</kbd></button>
+    </div>
+  </div>
+
+  <div class="hud-corner bl">
+    <div class="card feedcard">
+      <div class="feedhead">CITY FEED</div>
+      <div id="feed" class="feed"></div>
+    </div>
+  </div>
+
+  <div class="hud-corner br">
+    <div class="card gigcard hidden" id="gigcard">
+      <div class="feedhead">CONTRACT</div>
+      <div id="gig-body" class="gigbody"></div>
+    </div>
+  </div>
+</div>
+
+<div id="toast" class="toast hidden"></div>
+
+<div id="panel" class="panel hidden">
+  <header>
+    <h2 id="panel-title">Panel</h2>
+    <button id="panel-close" aria-label="Close">&#10005;</button>
+  </header>
+  <div id="panel-body" class="panel-body"></div>
+</div>
+
+<div id="modal" class="modal hidden">
+  <div class="modal-inner">
+    <h2 id="modal-title">Title</h2>
+    <p id="modal-text"></p>
+    <div id="modal-actions" class="modal-actions"></div>
+  </div>
+</div>
+
+<div id="intro" class="intro">
+  <div class="intro-inner">
+    <div class="brand">REPUTATION</div>
+    <p class="tagline">Every citizen matters. Every choice has consequences.</p>
+    <div class="intro-grid">
+      <div>
+        <h3>A living city</h3>
+        <p>Every citizen has a home, a job, a routine and a memory. They see what you do, and they talk.</p>
+      </div>
+      <div>
+        <h3>Consequences</h3>
+        <p>Crime is witnessed, reported, investigated and prosecuted. Nothing spawns out of nowhere.</p>
+      </div>
+      <div>
+        <h3>Build a life</h3>
+        <p>Work, drive, trade, own property and businesses, or live outside the law. Your call.</p>
+      </div>
+    </div>
+    <div class="controls">
+      <span><kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> move / drive</span>
+      <span><kbd>E</kbd> interact</span>
+      <span><kbd>Shift</kbd> sprint</span>
+      <span><kbd>M</kbd> map</span>
+      <span><kbd>B</kbd> market</span>
+      <span><kbd>C</kbd> case board</span>
+      <span><kbd>J</kbd> jobs</span>
+      <span><kbd>V</kbd> vandalise</span>
+      <span><kbd>Esc</kbd> close / pause</span>
+    </div>
+    <div class="intro-actions">
+      <button id="begin" class="begin">ENTER THE CITY</button>
+      <button id="newgame" class="begin ghost hidden">NEW GAME</button>
+    </div>
+    <p id="saveline" class="saveline hidden"></p>
+    <p class="fineprint">Vertical slice · procedural seed 20261126 · no assets, no dependencies</p>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

@@ -1,0 +1,465 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>HELIX · COLD START</title>
+<link rel="stylesheet" href="./styles.css" />
+</head>
+<body>
+<canvas id="stage"></canvas>
+<div id="vignette"></div>
+<div id="grain"></div>
+<div id="hurt"></div>
+<div id="fade"></div>
+<div id="failure">
+  <div class="failure-inner">
+    <span>SUIT INTEGRITY FAILURE</span>
+    <b>EMERGENCY REVIVAL</b>
+    <i>12 s window penalty · med bay</i>
+  </div>
+</div>
+
+<div id="hud" class="hidden">
+  <div class="hud-top">
+    <div class="card badge">
+      <div class="brandline">HELIX STATION · L2</div>
+      <div class="deckline" id="hud-deck">DECK 7 · PROMENADE</div>
+      <div class="orbitline" id="hud-orbit">TERMINATOR DAWN</div>
+      <div class="clockline"><span id="hud-clock">07:12</span><i id="hud-phase">EMERGENCY BUS</i></div>
+      <div class="pips" id="powerpips"><span></span><span></span><span></span></div>
+      <div class="walletline"><span>CONTRACT CREDITS</span><b id="hud-credits">0</b></div>
+    </div>
+
+    <div class="compass-wrap">
+      <div class="compass">
+        <div class="compass-ticks" id="compass-ticks"></div>
+        <div class="compass-markers" id="compass-markers"></div>
+        <div class="compass-needle"></div>
+      </div>
+      <div class="wp">
+        <span class="wp-dot"></span>
+        <span id="wp-name">NO ACTIVE TASK</span>
+        <span id="wp-dist"></span>
+      </div>
+      <div class="route"><span id="route"></span><b id="route-via"></b></div>
+    </div>
+
+    <div id="race" class="race">
+      <span id="race-kicker">DECK CIRCUIT</span>
+      <b id="race-time">0:00.0</b>
+      <i id="race-gate">CP 0/6</i>
+    </div>
+    <div id="range" class="range hidden">
+      <span id="range-kicker">LONG RANGE · PULSE PISTOL</span>
+      <b id="range-time">0:00.0</b>
+      <i id="range-score">0/6</i>
+      <em id="range-acc">ACC 100%</em>
+      <em id="range-hint">AIM ASSIST · 1-4 GUNS · Q SWAP</em>
+    </div>
+    <div id="eva" class="eva hidden">
+      <span id="eva-kicker">EVA · OUTSIDE HULL</span>
+      <b id="eva-o2">O2 100%</b>
+      <span class="evabar"><i id="eva-o2bar"></i></span>
+      <i id="eva-controls">JETPACK · W/S FOLLOW LOOK · SPACE RISE · SHIFT FALL</i>
+    </div>
+    <div id="crosshair" class="crosshair hidden"></div>
+
+    <div class="card goalscard">
+      <div class="head"><span>DAILY DUTIES</span><span id="timer" class="timer">DAY 1 · 06:00</span></div>
+      <div class="timerbar"><i id="timerbar"></i></div>
+      <div id="career-meta" class="careermeta hidden">
+        <div><span id="career-role">MAINTENANCE ENGINEER</span><b id="career-day">DAY 1</b></div>
+        <div class="careerbar"><i id="career-perf"></i></div>
+      </div>
+      <div id="life-meta" class="lifemeta hidden">
+        <span>LIFE</span>
+        <b id="life-hud-fit">FIT 55</b>
+        <b id="life-hud-well">WELL 60</b>
+        <b id="life-hud-energy">NRG 100</b>
+      </div>
+      <div id="shift-order" class="hudorder hidden">
+        <span>ORDER</span><b id="hud-order-title">CLEAN SWEEP</b><em id="hud-order-goal">0/2</em>
+      </div>
+      <div id="emergency" class="emergency hidden">
+        <span>EMERGENCY</span><b id="emergency-title"></b><i id="emergency-time">01:30</i>
+      </div>
+      <div id="station-alert" class="hudalert hidden"><span>ALERT</span><b id="station-alert-text"></b></div>
+      <div id="hud-job" class="hudjob hidden">
+        <span>SIDE JOB</span><b id="hud-job-name"></b><em id="hud-job-part"></em><i id="hud-job-time"></i>
+      </div>
+      <ul id="goals" class="goals"></ul>
+      <div class="directives">
+        <div class="dhead"><span>STANDING ORDERS</span><b id="dir-count">2/2</b></div>
+        <ul id="directives"></ul>
+      </div>
+    </div>
+  </div>
+
+  <div id="prompt" class="prompt hidden">
+    <kbd>E · LMB</kbd>
+    <div class="prompt-body">
+      <span id="prompt-text"></span>
+      <div class="prompt-bar"><em id="prompt-band" class="prompt-band hidden"></em><i id="prompt-bar"></i></div>
+    </div>
+  </div>
+
+  <div id="chapter" class="chapter">
+    <span id="chapter-kicker">CHAPTER 01</span>
+    <b id="chapter-title">COLD START</b>
+    <i id="chapter-sub">DECK 7 · PROMENADE</i>
+  </div>
+  <div id="suitline" class="suitline"></div>
+
+  <div id="vitals" class="vitals">
+    <div class="vrow health" id="vital-health">
+      <span class="vicon">✚</span>
+      <div class="vbody"><b id="health-val">100</b><i><em id="health-bar"></em></i></div>
+    </div>
+    <div class="vrow suit" id="vital-suit">
+      <span class="vicon">⚡</span>
+      <div class="vbody"><b id="suit-val">100</b><i><em id="suit-bar"></em></i></div>
+    </div>
+    <div class="vstate" id="vital-state">SUIT NOMINAL</div>
+    <div class="vroute" id="vital-route-suit"></div>
+    <div class="vroute health" id="vital-route-health"></div>
+    <div class="vcarry" id="vital-carry"></div>
+  </div>
+
+  <div id="slate" class="slate" aria-label="Field slate">
+    <div class="slate-case">
+      <div class="slate-top"><span>FIELD SLATE · TAB</span><b id="slate-deck">DECK 7</b></div>
+      <div class="slate-screen">
+        <div id="slate-objective" class="slate-obj">NO ACTIVE TASK</div>
+        <div class="slate-stats">
+          <span id="slate-clock">06:00</span>
+          <span id="slate-credits">0 CR</span>
+          <span id="slate-energy">NRG 100</span>
+        </div>
+        <div id="slate-here" class="slate-here"></div>
+      </div>
+      <div class="slate-keys">
+        <button type="button" data-slate-tab="duties">DUTIES</button>
+        <button type="button" data-slate-tab="directory">MAP</button>
+        <button type="button" data-slate-tab="life">LIFE</button>
+        <button type="button" data-slate-tab="jobs">BOARD</button>
+        <button type="button" data-slate-tab="status">STATUS</button>
+        <button type="button" data-slate-tab="supplies">STORE</button>
+        <button type="button" data-slate-tab="controls" class="wide">CONTROLS</button>
+      </div>
+    </div>
+  </div>
+
+  <ul id="feed" class="feed"></ul>
+  <div id="intercom" class="intercom hidden"><span>STATION INTERCOM</span><b id="intercom-text"></b></div>
+  <div id="speed" class="speed"></div>
+  <div id="toast" class="toast hidden"></div>
+      <div id="lockhint" class="lockhint hidden">LMB DRAG ORBITS · RMB DRAG TURNS · BOTH RUN · CLICK LMB TO USE · TAB SLATE · ESC PAUSE</div>
+</div>
+
+<div id="pause" class="overlay hidden">
+  <div class="panel">
+    <div class="kicker">SHIFT PAUSED</div>
+    <h2>HOLDING POSITION</h2>
+    <div class="pause-grid">
+      <div><span class="label">NEXT TASK</span><b id="pause-next">—</b></div>
+      <div><span class="label" id="pause-time-label">WINDOW LEFT</span><b id="pause-time">07:00</b></div>
+    </div>
+    <div class="settings">
+      <div class="setrow">
+        <label for="set-sens">LOOK SENSITIVITY <b id="set-sens-value">1.00×</b></label>
+        <input id="set-sens" type="range" min="0.35" max="2.5" step="0.05" value="1" />
+      </div>
+      <div class="setrow between">
+        <span class="setlabel">A / D MOVEMENT</span>
+        <div class="seg" role="group" aria-label="A and D movement mode">
+          <button id="set-mode-strafe" type="button">STRAFE</button>
+          <button id="set-mode-turn" type="button">TURN</button>
+        </div>
+      </div>
+      <label class="setcheck"><input id="set-invert" type="checkbox" /> INVERT MOUSE Y</label>
+      <label class="setcheck"><input id="set-mute" type="checkbox" /> MUTE STATION AUDIO</label>
+    </div>
+    <div class="keys">
+      <div><kbd>W / S</kbd><span>Forward · back · climb ladders</span></div>
+      <div><kbd>A / D</kbd><span id="pause-ad">Strafe left · right</span></div>
+      <div><kbd>Wheel</kbd><span>Zoom camera</span></div>
+      <div><kbd>LMB</kbd><span>Drag to orbit the view · click to use</span></div>
+      <div><kbd>RMB</kbd><span>Drag to turn the body</span></div>
+      <div><kbd>LMB + RMB</kbd><span>Hold to run forward · RMB steers</span></div>
+      <div><kbd>E</kbd><span>Use · talk · hold for panels</span></div>
+      <div><kbd>Seats</kbd><span>E at chairs, benches & desks · move to stand</span></div>
+      <div><kbd>Crew</kbd><span>Click a crew member · E when close</span></div>
+      <div><kbd>Shift</kbd><span>Sprint</span></div>
+      <div><kbd>Space</kbd><span>Jump · brake rover</span></div>
+      <div><kbd>[ / ]</kbd><span>Previous / next race track</span></div>
+      <div><kbd>J</kbd><span>Duties / career board</span></div>
+      <div><kbd>R</kbd><span>Life & recreation</span></div>
+      <div><kbd>T</kbd><span>Station status</span></div>
+      <div><kbd>L</kbd><span>Station layout</span></div>
+      <div><kbd>M</kbd><span>Mute audio</span></div>
+      <div><kbd>TAB</kbd><span>Field slate · all ops screens</span></div>
+      <div><kbd>Esc</kbd><span>Pause</span></div>
+    </div>
+    <div class="actions">
+      <button id="pause-resume" class="btn primary">RESUME SHIFT</button>
+      <button id="pause-restart" class="btn">RESTART SHIFT</button>
+    </div>
+  </div>
+</div>
+
+<div id="transit" class="overlay hidden">
+  <div class="panel transit-panel">
+    <div class="kicker" id="transit-kicker">TRANSIT LIFT · DECK 7</div>
+    <h2>SELECT DECK</h2>
+    <div class="decks" id="transit-decks"></div>
+    <p class="fineprint">The shift clock keeps running during the ride · Esc returns to the deck.</p>
+  </div>
+</div>
+
+<div id="jobs" class="overlay hidden">
+  <div class="panel jobs-panel">
+    <div class="jobs-head">
+      <div>
+        <div class="kicker">HELIX STATION · OPERATIONS</div>
+        <h2 id="ops-title">STATION JOB BOARD</h2>
+      </div>
+      <div class="job-wallet"><span>CREDITS</span><b id="job-credits">0</b></div>
+    </div>
+    <div class="ops-tabs">
+      <button type="button" data-ops-tab="duties" class="active">MY DUTIES</button>
+      <button type="button" data-ops-tab="life">LIFE</button>
+      <button type="button" data-ops-tab="jobs">JOB BOARD</button>
+      <button type="button" data-ops-tab="status">STATION STATUS</button>
+      <button type="button" data-ops-tab="directory">MAP / DIRECTORY</button>
+      <button type="button" data-ops-tab="supplies">SUPPLIES</button>
+      <button type="button" data-ops-tab="controls">CONTROLS</button>
+      <span>J · R · T · L · S · TAB</span>
+    </div>
+    <div id="ops-duties" class="hidden">
+      <div class="duties-summary">
+        <div><span id="duty-role">MAINTENANCE ENGINEER</span><b id="duty-day">DAY 1 · ENGINEERING</b></div>
+        <div class="duty-pay"><span>PAY / FULL DAY</span><b id="duty-pay">100 CR</b></div>
+      </div>
+      <div class="duties-perf"><span>PERFORMANCE</span><b id="duty-perf">65%</b><div class="careerbar"><i id="duty-perf-bar"></i></div></div>
+      <div class="duties-station">
+        <span>STATION</span><b id="duty-station">82%</b><em id="duty-station-up">UPLIFT 0.0%</em>
+        <div class="careerbar"><i id="duty-station-bar"></i></div>
+      </div>
+      <div id="duty-list" class="duty-list"></div>
+      <div class="duties-actions"><button id="end-day" class="btn" type="button">END DAY · REQUEST REVIEW</button></div>
+      <p class="fineprint"><span id="duties-foot">Two core duties from your role, one station rotation from your department, next post or deck</span> · missed duties and unresolved machinery faults reduce performance · two poor reviews end your contract · <kbd>J</kbd> duties · Esc closes</p>
+    </div>
+    <div id="ops-life" class="hidden">
+      <div class="life-summary">
+        <div><span>FITNESS</span><b id="life-fitness">55%</b><div class="lifebar"><i id="life-fitness-bar"></i></div></div>
+        <div><span>WELLBEING</span><b id="life-wellbeing">60%</b><div class="lifebar"><i id="life-wellbeing-bar"></i></div></div>
+        <div><span>ENERGY</span><b id="life-energy">100%</b><div class="lifebar"><i id="life-energy-bar"></i></div></div>
+      </div>
+      <p id="life-bonus" class="lifebonus"></p>
+      <div class="life-subhead"><span>RACE COMPLEX · DECK 11</span><em id="life-garage-label">MACHINE · VECTOR S-9</em></div>
+      <div id="life-garage" class="garage"></div>
+      <div class="life-subhead"><span>FIELD · DECK 11</span><em>computer-driven crew</em></div>
+      <div id="life-rivals" class="garage field"></div>
+      <div class="life-subhead"><span>EVENT LENGTH</span><em>sprint for a short sitting · endurance keeps its own record</em></div>
+      <div id="life-race-mode" class="race-modes"></div>
+      <div id="life-tracks" class="tracklist"></div>
+      <div class="life-subhead"><span>TRAINING WING · DECK 11</span><em>range · movement · skill</em></div>
+      <div id="life-arena" class="arenalist"></div>
+      <div class="life-subhead"><span>ACTIVITIES · DECK LIFE</span><em>a roster is not a whole life</em></div>
+      <div id="life-list" class="life-list"></div>
+      <p class="fineprint">Deck 11: three machines, three tracks, a pulse range and a jump-pad course · promotion, recreation and training are voluntary · <kbd>R</kbd> life · Esc closes</p>
+    </div>
+    <div id="ops-jobs" class="hidden">
+      <div class="jobs-meta">
+        <span id="job-shift">SHIFT · —</span>
+        <span id="job-next">NEW POSTING IN 00:38</span>
+        <span id="job-open">0 OPEN</span>
+      </div>
+      <div id="job-active" class="job-active hidden"></div>
+      <div id="job-list" class="job-list"></div>
+      <p class="fineprint">One contract at a time · investigate before repairing · parts are consumed · <kbd>J</kbd> jobs · <kbd>S</kbd> supplies · Esc closes</p>
+    </div>
+    <div id="ops-status" class="hidden">
+      <div class="status-summary">
+        <div><span id="status-verdict" class="status-verdict ok">NOMINAL</span><b id="status-summary">All decks within operating limits.</b></div>
+        <span id="status-decks">14 AREAS · 13 DECKS MONITORED</span>
+      </div>
+      <div id="status-crew" class="status-crew"></div>
+      <div id="status-systems" class="status-systems"></div>
+      <div class="status-subhead"><span>DECK SYSTEMS</span><em>condition drives station output</em></div>
+      <div id="status-rooms" class="status-rooms"></div>
+      <div class="status-subhead"><span>ACTIVE FAULTS</span><em>priority jobs are posted automatically</em></div>
+      <div id="status-faults" class="status-faults"></div>
+      <p class="fineprint">Low power dims the lights · low food or water drags morale · low security raises alerts · <kbd>T</kbd> or Esc closes</p>
+    </div>
+    <div id="ops-directory" class="hidden">
+      <div class="dir-summary">
+        <div><span>HELIX STATION · DECK MAP</span><b>14 decks · 28 named rooms</b></div>
+        <em>select a deck in the stack · click a room on the plan to inspect it</em>
+      </div>
+      <div id="dir-map" class="station-map"></div>
+      <div class="map-subhead"><span>ROOM DIRECTORY</span><em>what each space is used for · live condition and faults</em></div>
+      <div id="dir-groups" class="dir-groups"></div>
+      <p class="fineprint">Schematic deck plans, top deck to bottom · click a room for purpose, condition, contracts and crew · amber/red rooms need attention · the transit lift connects every deck · <kbd>L</kbd> or Esc closes</p>
+    </div>
+    <div id="ops-controls" class="hidden">
+      <div class="status-subhead"><span>CONTROLS</span><em>look and movement settings live in the pause menu</em></div>
+      <div class="keys">
+        <div><kbd>W / S</kbd><span>Forward · back · climb ladders</span></div>
+        <div><kbd>A / D</kbd><span>Strafe or turn · set in pause</span></div>
+        <div><kbd>Wheel</kbd><span>Zoom camera</span></div>
+        <div><kbd>LMB</kbd><span>Drag to orbit the view · click to use</span></div>
+        <div><kbd>RMB</kbd><span>Drag to turn the body</span></div>
+        <div><kbd>E</kbd><span>Use · talk · hold for panels</span></div>
+        <div><kbd>Seats</kbd><span>E at chairs, benches & desks · move to stand</span></div>
+        <div><kbd>Crew</kbd><span>Click a crew member · E when close</span></div>
+        <div><kbd>LMB + RMB</kbd><span>Hold to run forward · RMB steers</span></div>
+        <div><kbd>Shift</kbd><span>Sprint</span></div>
+        <div><kbd>Space</kbd><span>Jump · brake rover</span></div>
+        <div><kbd>[ / ]</kbd><span>Previous / next race track</span></div>
+        <div><kbd>1 - 9 · 0 · - · =</kbd><span>Ride the lift to that deck</span></div>
+        <div><kbd>TAB</kbd><span>Open this slate</span></div>
+        <div><kbd>J / R / T / L / S</kbd><span>Duties · life · status · map · store</span></div>
+        <div><kbd>C</kbd><span>Crew locker</span></div>
+        <div><kbd>M</kbd><span>Mute audio</span></div>
+        <div><kbd>Esc / P</kbd><span>Pause</span></div>
+      </div>
+      <div class="actions"><button id="ctl-pause" class="btn" type="button">OPEN PAUSE · SETTINGS</button></div>
+      <p class="fineprint">The slate is a field terminal: every screen here is also on the deck · sensitivity, movement and invert live in the pause menu · <kbd>TAB</kbd> or Esc closes</p>
+    </div>
+    <div id="ops-supplies" class="hidden">
+      <div class="supply-summary">
+        <div><span>FIELD STORES · AVAILABLE CREDITS</span><b id="supply-cash">0 CR</b></div>
+        <div id="supply-gear" class="supply-gear"></div>
+      </div>
+      <div class="supply-subhead"><span>PARTS & CONSUMABLES</span><em>finite stock · prices move with demand · freight restocks the shelves</em></div>
+      <div id="supply-remote" class="supply-remote hidden"></div>
+      <div id="supply-parts" class="supply-grid"></div>
+      <div class="supply-subhead"><span>STORE ACTIVITY</span><em>freight deliveries, crew purchases and price drift</em></div>
+      <div id="supply-log" class="supply-log"></div>
+      <div class="supply-subhead"><span>DEPARTMENT TRUST</span><em>completed work earns standing and tools</em></div>
+      <div id="supply-trust" class="trust-list"></div>
+      <p class="fineprint">Parts are consumed on repair · salvage from completed work restocks the kit · trust unlocks field tools · <kbd>S</kbd> or Esc closes</p>
+    </div>
+    <div class="actions"><button id="job-close" class="btn">RETURN TO DECK</button></div>
+  </div>
+</div>
+
+<div id="wardrobe" class="overlay hidden">
+  <div class="panel wardrobe-panel">
+    <div class="wardrobe-head">
+      <div>
+        <div class="kicker">PROMENADE · CREW LOCKER</div>
+        <h2>WARDROBE</h2>
+      </div>
+      <div class="job-wallet"><span>CREDITS</span><b id="wardrobe-credits">0</b></div>
+    </div>
+    <div class="wardrobe-body">
+      <div class="wardrobe-preview">
+        <div id="wardrobe-mannequin" class="mannequin" aria-hidden="true">
+          <div class="mq mq-helmet" data-wslot="helmet"></div>
+          <div class="mq mq-torso" data-wslot="jacket"></div>
+          <div class="mq mq-vest" data-wslot="vest"></div>
+          <div class="mq mq-arm left" data-wslot="gloves"></div>
+          <div class="mq mq-arm right" data-wslot="gloves"></div>
+          <div class="mq mq-legs left" data-wslot="trousers"></div>
+          <div class="mq mq-legs right" data-wslot="trousers"></div>
+          <div class="mq mq-boot left" data-wslot="boots"></div>
+          <div class="mq mq-boot right" data-wslot="boots"></div>
+        </div>
+        <span>LIVE SUIT PREVIEW</span>
+        <b id="wardrobe-outfit">STANDARD FIELD KIT</b>
+        <div class="wardrobe-detail">
+          <span id="wardrobe-sel-slot">HELMET · SELECTED</span>
+          <b id="wardrobe-sel-name">Standard Helmet</b>
+          <em id="wardrobe-sel-state">CURRENTLY WORN</em>
+          <button type="button" id="wardrobe-action" class="btn primary">EQUIPPED</button>
+        </div>
+      </div>
+      <div id="wardrobe-list" class="wardrobe-list"></div>
+    </div>
+    <p class="fineprint">Select any item to preview it · nothing is bought until you press the action button · equipped kit is saved · <kbd>C</kbd> or Esc closes</p>
+    <div class="actions"><button id="wardrobe-close" class="btn">RETURN TO DECK</button></div>
+  </div>
+</div>
+
+<div id="dayreview" class="overlay hidden">
+  <div class="panel dayreview-panel">
+    <div class="kicker" id="dayreview-kicker">END OF DAY 1</div>
+    <h2 id="dayreview-title">DAY REVIEW</h2>
+    <p id="dayreview-text"></p>
+    <div id="dayreview-stats" class="stats"></div>
+    <p id="dayreview-pay" class="hidden"></p>
+    <div id="dayreview-career" class="dayreview-career"></div>
+    <div class="actions">
+      <button id="dayreview-next" class="btn primary">START NEXT DAY</button>
+      <button id="dayreview-quit" class="btn">JOB CENTRE</button>
+    </div>
+  </div>
+</div>
+
+<div id="modal" class="overlay hidden">
+  <div class="panel modal-panel">
+    <div id="modal-kicker" class="kicker">SHIFT COMPLETE</div>
+    <h2 id="modal-title">DECK 7 IS ONLINE</h2>
+    <p id="modal-text"></p>
+    <div id="modal-stats" class="stats"></div>
+    <div class="actions">
+      <button id="modal-ok" class="btn primary">KEEP WALKING</button>
+      <button id="modal-retry" class="btn">REPLAY SHIFT</button>
+    </div>
+  </div>
+</div>
+
+<div id="intro" class="intro">
+  <div class="intro-inner">
+    <div id="intro-scroll" class="intro-scroll">
+    <div class="kicker">ORBITAL HABITAT · L2 · OPERATIONS</div>
+    <h1>HELIX</h1>
+    <div class="mission-line">
+      <span class="code" id="intro-code">HX-07</span>
+      <b id="intro-name">COLD START</b>
+      <i id="intro-shift">SHIFT 1 · 07:12</i>
+    </div>
+    <div class="jobcentre">
+      <div class="jc-head"><span>JOB CENTRE · SELECT YOUR ROLE</span><em id="jc-count">0 ROLES</em></div>
+      <div class="jc-depts" id="jc-depts" role="tablist" aria-label="Station departments"></div>
+      <div class="jc-roles" id="jc-roles"></div>
+      <div class="jc-detail" id="jc-detail"></div>
+    </div>
+    <div class="orbitline intro-orbit" id="intro-theme">TERMINATOR DAWN</div>
+    <p class="brief" id="intro-brief">
+      Choose a role in the Job Centre. Your role decides the duties you will be measured on, the pay you take home
+      and the career path you can climb. The station runs on a day clock; only emergencies carry a countdown.
+    </p>
+    <div class="controls">
+      <span class="key-essential"><kbd>W</kbd><kbd>S</kbd> walk · climb ladders</span>
+      <span><kbd>A</kbd><kbd>D</kbd> strafe or turn · set in pause</span>
+      <span class="key-essential"><kbd>Wheel</kbd> zoom camera</span>
+      <span class="key-essential"><kbd>LMB</kbd> drag orbit · click use</span>
+      <span><kbd>RMB</kbd> drag turn body</span>
+      <span><kbd>Shift</kbd> run</span>
+      <span><kbd>Space</kbd> jump</span>
+      <span class="key-essential"><kbd>Esc</kbd> pause</span>
+    </div>
+    <div id="firstshift" class="firstshift">
+      <div class="fs-head"><span>FIRST SHIFT</span><em>three things before the clock runs out</em></div>
+      <ol class="fs-goals">
+        <li><kbd>J</kbd><b>Close one duty</b><span>the duties screen lists deck and steps</span></li>
+        <li><kbd>L</kbd><b>Open the deck map</b><span>read the deck before crossing it</span></li>
+        <li><kbd>R</kbd><b>Take one break</b><span>a meal or a bench restores energy</span></li>
+      </ol>
+    </div>
+    </div>
+    <div class="intro-actions">
+      <button id="resume" class="btn big hidden" type="button">RESUME DAY 2</button>
+      <button id="begin" class="btn primary big" type="button">START DAY 1</button>
+      <p class="fineprint" id="intro-note">Shifts end at the day review · only emergencies interrupt the clock · M mutes audio</p>
+    </div>
+  </div>
+</div>
+
+<script type="module" src="./src/main.js"></script>
+</body>
+</html>

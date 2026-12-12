@@ -1,0 +1,12 @@
+{
+  "name": "reputation",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "REPUTATION — playable vertical slice of the living-city life simulator",
+  "scripts": {
+    "dev": "node serve.mjs",
+    "start": "node serve.mjs",
+    "check": "node --check src/main.js"
+  }
+}
