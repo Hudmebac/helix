@@ -1521,9 +1521,12 @@ kbd { font-size: 10px; }
   .slate-keys button { padding: 5px 0; font-size: 7.5px; letter-spacing: 0.08em; }
 }
 
-/* Very short windows: the objective is also on the duties card, so the slate
-   keeps only its header and quick keys. That is enough to stay clear of both
-   the board and the host badge. */
+/* Very short windows: an active job row can grow the duties card, so the slate
+   drops its header and screen and packs the seven keys into two short rows.
+   That keeps clear air below the board and above the host badge. */
 @media (max-height: 520px) {
-  .slate-screen { display: none; }
+  .slate-screen, .slate-top { display: none; }
+  .slate-case { padding: 5px 6px 6px; }
+  .slate-keys { grid-template-columns: repeat(4, 1fr); gap: 3px; }
+  .slate-keys button { padding: 4px 0; }
 }
