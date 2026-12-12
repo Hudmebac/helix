@@ -328,3 +328,23 @@ These signals should adapt guidance and suggestions, not secretly punish the pla
 - the saved career carried the rotation flag through save and restore.
 
 **What it replaces:** no new mission content. The same three-duty day now draws from the 42 existing duty templates.
+
+---
+
+## Pass record — host badge clearance (2026-12-12)
+
+**Player:** any player on the Netlify build, especially on a narrow screen.
+
+**Problem:** the hosting badge sat over the bottom-right corner and covered the field slate's lower button row.
+
+**Value:** the field slate stays readable and clickable on the hosted site.
+
+**Smallest change shipped:** the field slate now sits above the badge area — 76px from the bottom on desktop and 68px on screens 900px or narrower.
+
+**Success signals:**
+
+- the slate clears the badge at 1280×800 and 390×844;
+- the buttons and the deck line stay visible;
+- no other corner control moves.
+
+**What it replaces:** nothing. No new UI; only the slate position changed.

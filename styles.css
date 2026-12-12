@@ -1458,7 +1458,9 @@ kbd {
 kbd { font-size: 10px; }
 
 /* ---------- field slate ---------- */
-.slate { position: absolute; right: 18px; bottom: 18px; width: 250px; pointer-events: auto; }
+/* Keep the slate clear of the "Powered by Netlify" badge the host adds to
+   the bottom-right corner. The badge is about 48px tall with a small margin. */
+.slate { position: absolute; right: 18px; bottom: 76px; width: 250px; pointer-events: auto; }
 .slate-case {
   padding: 9px 10px 10px; border-radius: 12px;
   background: linear-gradient(180deg, rgba(17, 26, 34, 0.95), rgba(7, 12, 17, 0.95));
@@ -1494,7 +1496,7 @@ kbd { font-size: 10px; }
 .slate-keys button.wide { grid-column: span 2; }
 
 @media (max-width: 900px) {
-  .slate { width: 200px; right: 10px; bottom: 10px; }
+  .slate { width: 200px; right: 10px; bottom: 68px; }
   .slate-keys { grid-template-columns: repeat(2, 1fr); }
   .compass-wrap { display: none; }
   .goalscard { width: 244px; }
