@@ -1508,3 +1508,22 @@ kbd { font-size: 10px; }
   .stats { grid-template-columns: repeat(2, 1fr); }
   .decks { grid-template-columns: 1fr; }
 }
+
+/* Short windows: the raised slate would reach the duties card. Drop the local
+   context line, tighten the screen and put the keys in three columns, so the
+   slate stays above the host badge without covering the board. */
+@media (max-height: 700px) {
+  .slate-case { padding: 7px 8px 8px; }
+  .slate-screen { margin: 5px 0 6px; padding: 6px 8px; min-height: 0; }
+  .slate-here { display: none; }
+  .slate-stats { margin-top: 4px; font-size: 8px; }
+  .slate-keys { grid-template-columns: repeat(3, 1fr); gap: 3px; }
+  .slate-keys button { padding: 5px 0; font-size: 7.5px; letter-spacing: 0.08em; }
+}
+
+/* Very short windows: the objective is also on the duties card, so the slate
+   keeps only its header and quick keys. That is enough to stay clear of both
+   the board and the host badge. */
+@media (max-height: 520px) {
+  .slate-screen { display: none; }
+}

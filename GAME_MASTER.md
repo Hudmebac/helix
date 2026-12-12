@@ -339,12 +339,13 @@ These signals should adapt guidance and suggestions, not secretly punish the pla
 
 **Value:** the field slate stays readable and clickable on the hosted site.
 
-**Smallest change shipped:** the field slate now sits above the badge area — 76px from the bottom on desktop and 68px on screens 900px or narrower.
+**Smallest change shipped:** the field slate sits above the badge area — 76px from the bottom on desktop and 68px on screens 900px or narrower. On windows 700px tall or less it also hides the local-context line, tightens the screen and uses three key columns; at 520px or less the objective screen is hidden, because the duties card already carries it.
 
 **Success signals:**
 
 - the slate clears the badge at 1280×800 and 390×844;
-- the buttons and the deck line stay visible;
+- at 390×640 the slate is 149px tall, with 138px to the duties card and 68px to the badge;
+- the seven keys stay visible and nothing clips;
 - no other corner control moves.
 
 **What it replaces:** nothing. No new UI; only the slate position changed.
