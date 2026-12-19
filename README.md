@@ -169,7 +169,7 @@ Or right-click `HELIX-Setup.exe` → Properties → Digital Signatures. Never co
 | Input | Action |
 | --- | --- |
 | `W` / `S` | Walk forward and back · climb ladders |
-| `A` / `D` | Strafe or turn — set in the pause menu |
+| `A` / `D` | Strafe left and right (default) · switch to turn in the pause menu |
 | Mouse | Orbit the view · drag to turn the body |
 | Wheel | Zoom the camera |
 | `LMB` | Use · talk · hold for panels |

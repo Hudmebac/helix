@@ -370,3 +370,21 @@ These signals should adapt guidance and suggestions, not secretly punish the pla
 **Verified (2026-12-19):** `npm run dist:win` produced a 3.7 MB `downloads/HELIX-Setup.exe`. The generated installer has the choose-folder page and requests no administrator rights. A silent install to a temp folder created `helix.exe`, `uninstall.exe`, a Start menu shortcut and a desktop shortcut; `helix.exe --smoke` exited 0 and reported `loaded http://tauri.localhost/`; uninstall removed the folder and both shortcuts. At 336×464 the download button ends 48px above the host badge band; at 1280×720 it ends 20px above it and does not overlap it sideways. Windows Defender flagged the first LZMA build as a false positive (`Trojan:Win32/Bearfoos.A!ml`); the bzip2 build passed a custom Defender scan. The signing hook signed a test copy with a temporary certificate, which was removed afterward.
 
 **Verdict:** SHIP
+
+---
+
+## Pass record — A/D default strafe (2026-12-19)
+
+**Player:** New Arrival, and any returning player with an older saved settings entry.
+
+**Observable problem:** A and D could turn the body instead of strafing for returning players. The code default was strafe, but a saved `turn` mode from an older session kept applying, and the controls text did not name the default.
+
+**Player value:** A and D move sideways by default, which matches the look controls and the pause menu's first option. Turn is still one click away for players who want it.
+
+**Smallest change:** a saved `turn` mode is honored only when the player actually picked a mode. Older saves without that flag fall back to strafe. The controls text now says A/D strafe by default.
+
+**Success signal:** a fresh profile and an old save with `mode: turn` both open with STRAFE active and A/D moving sideways; picking TURN saves it across reloads; picking STRAFE saves that too.
+
+**What it simplifies:** it keeps the existing pause-menu setting and only stops an old default from overriding the new one.
+
+**Verdict:** SHIP

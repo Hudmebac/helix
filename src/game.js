@@ -4518,7 +4518,9 @@ export class Game {
       const saved = JSON.parse(localStorage.getItem('helix.settings') || '{}');
       return {
         sens: clamp(Number(saved.sens) || DEFAULT_SETTINGS.sens, 0.35, 2.5),
-        mode: saved.mode === 'turn' ? 'turn' : 'strafe',
+        // A/D strafe by default. Only keep a saved turn mode when the player
+        // actually picked a mode; older saves do not carry that flag.
+        mode: saved.modeChosen === true && saved.mode === 'turn' ? 'turn' : 'strafe',
         invertY: !!saved.invertY,
       };
     } catch {
@@ -4529,6 +4531,7 @@ export class Game {
   setSettings(patch) {
     this.settings = { ...this.settings, ...patch };
     this.settings.sens = clamp(Number(this.settings.sens) || 1, 0.35, 2.5);
+    if (Object.prototype.hasOwnProperty.call(patch, 'mode')) this.settings.modeChosen = true;
     this.settings.mode = this.settings.mode === 'turn' ? 'turn' : 'strafe';
     try {
       localStorage.setItem('helix.settings', JSON.stringify(this.settings));
