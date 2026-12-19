@@ -7,8 +7,9 @@
 [![Status](https://img.shields.io/badge/status-playable%20vertical%20slice-62e6ff?style=flat-square)](#status)
 [![Engine](https://img.shields.io/badge/engine-Three.js-000000?style=flat-square)](https://threejs.org)
 [![Build](https://img.shields.io/badge/build-none%20required-2ea44f?style=flat-square)](#run-it)
-[![Platform](https://img.shields.io/badge/platform-browser-9dffb0?style=flat-square)](#run-it)
-[![Dependencies](https://img.shields.io/badge/dependencies-zero-d97a2b?style=flat-square)](#run-it)
+[![Platform](https://img.shields.io/badge/platform-browser%20%2B%20Windows-9dffb0?style=flat-square)](#run-it)
+[![Download](https://img.shields.io/badge/download-Windows%20app-62e6ff?style=flat-square)](downloads/HELIX-Setup.exe)
+[![Dependencies](https://img.shields.io/badge/runtime%20dependencies-zero-d97a2b?style=flat-square)](#run-it)
 
 ![HELIX — the Job Centre](shots/readme-hero.png)
 
@@ -65,9 +66,31 @@ Most station games make you the only person who can save the world. HELIX makes 
 
 ---
 
-## Run it
+## Download the Windows app
 
-You need **Node.js 18 or newer**. There is nothing to install and nothing to build.
+Prefer an app window and no browser tab? Install HELIX on Windows:
+
+1. On the start screen, click **DOWNLOAD WINDOWS APP**, or download [`downloads/HELIX-Setup.exe`](downloads/HELIX-Setup.exe) from this repository.
+2. Run `HELIX-Setup.exe`.
+3. Choose the install folder, then click **Install**.
+4. Open **HELIX** from the Start menu or the desktop shortcut. It plays offline.
+
+No administrator rights are needed. The installer uses the folder you pick (default: `%LOCALAPPDATA%\HELIX`), adds Start menu and desktop shortcuts, and keeps your saves on that PC. Windows 10 and 11 include the WebView2 runtime it uses; if it is missing, the installer fetches it, so that one step needs a connection.
+
+### If Windows shows a warning
+
+HELIX is a small independent app, so Windows SmartScreen may say **"Windows protected your PC"** or **"HELIX-Setup.exe isn't commonly downloaded"**. This is a reputation warning, not a virus report.
+
+- Click **More info**, then **Run anyway**.
+- Download only from the hosted game's **DOWNLOAD WINDOWS APP** button or this repository's [`downloads/HELIX-Setup.exe`](downloads/HELIX-Setup.exe). The matching `.sha256` file lets you check the download.
+- After the installer is signed (see [Code signing](#code-signing)), Windows shows the publisher name instead of "Unknown publisher". SmartScreen can still warn on a new release until the file and publisher build reputation. Microsoft changed EV certificates in 2024, so no certificate removes the first-download prompt immediately.
+- Some antivirus tools, including Windows Defender's machine-learning scanner, can flag any new unsigned installer as a false positive (for example `Trojan:Win32/Bearfoos.A!ml`). This build uses `bzip2` compression and embeds the WebView2 bootstrapper to lower that risk, and a signed installer with an established publisher is the reliable fix. If Defender blocks it, report the file at [Microsoft's file submission page](https://www.microsoft.com/en-us/wdsi/filesubmission). HELIX only writes its own files, its uninstall entry and your chosen Start menu and desktop shortcuts.
+
+---
+
+## Run it in a browser
+
+You need **Node.js 18 or newer**. There is nothing to install and nothing to build for the browser version.
 
 ```bash
 git clone https://github.com/Hudmebac/helix.git
@@ -77,9 +100,67 @@ npm start
 
 Open **http://127.0.0.1:4321**.
 
-`npm start` runs a small static file server (`serve.mjs`). Any static server works — the game is plain HTML, CSS and ES modules. Opening `index.html` from the file system will not work, because the browser blocks module imports from `file://`.
+`npm start` runs a small static file server (`serve.mjs`). Any static server works — the game is plain HTML, CSS and ES modules. Opening `index.html` from the file system will not work, because the browser blocks module imports from `file://`. Use the Windows app for offline play.
 
 The mouse is captured when you click the deck. Press **Esc** to pause and change look sensitivity, movement mode or mouse inversion. Press **M** to mute.
+
+---
+
+## Build the Windows installer
+
+Requirements: Node.js 18+, Rust (stable, MSVC toolchain), Visual Studio Build Tools with the C++ desktop workload, and the WebView2 runtime (already on Windows 10 and 11). `npm install` installs the Tauri CLI as a dev dependency.
+
+```bash
+npm install
+npm run dist:win
+```
+
+`npm run dist:win` copies the game into `dist/`, builds the Tauri app and NSIS installer, then writes:
+
+- `downloads/HELIX-Setup.exe` — the installer served by the website's Download button;
+- `downloads/HELIX-Setup.exe.sha256` — its checksum.
+
+Tauri downloads the NSIS tools on the first build. The installer is an assisted wizard: welcome → choose folder → install → finish, with Start menu and desktop shortcuts. `npm run build:web` only refreshes `dist/`.
+
+The desktop app embeds `index.html`, `styles.css`, `src/` and `vendor/` and loads them in a WebView2 window. `HELIX.exe --smoke` loads the game in a hidden window, writes `%TEMP%\helix-smoke.txt` and exits, which checks an installed copy without opening a window.
+
+---
+
+## Code signing
+
+`npm run dist:win` signs automatically when a code-signing certificate is configured. This repository buys nothing and stores no private key.
+
+You need:
+
+- a Windows code-signing certificate (OV or EV) and its private key, as a `.pfx` file or installed in the Windows certificate store or a hardware token;
+- `signtool.exe` from the Windows SDK. The build finds it in `Windows Kits\10\bin` or on `PATH`; set `HELIX_SIGNTOOL` to use another copy.
+
+**Option A — certificate file:**
+
+```powershell
+$env:HELIX_SIGN_PFX = "C:\secure\helix-codesign.pfx"
+$env:HELIX_SIGN_PFX_PASSWORD = "your-password"
+npm run dist:win
+```
+
+**Option B — certificate in the Windows store or hardware token** (SHA-1 thumbprint from `certmgr.msc`):
+
+```powershell
+$env:HELIX_SIGN_THUMBPRINT = "A1B2C3..."
+npm run dist:win
+```
+
+Optional: `HELIX_SIGN_TIMESTAMP_URL` (default `http://timestamp.digicert.com`).
+
+Tauri runs `node scripts/tauri-sign.mjs %1` as `bundle.windows.signCommand`, so SignTool signs the app exe, the uninstaller and `HELIX-Setup.exe` during the build. After copying, the script runs `signtool verify /pa /v downloads\HELIX-Setup.exe` and fails the build if signing or verification fails. With no certificate configured, the build logs that the installer is unsigned and still completes. `*.pfx` and `*.p12` are ignored by git.
+
+Check a build by hand:
+
+```powershell
+signtool verify /pa /v downloads\HELIX-Setup.exe
+```
+
+Or right-click `HELIX-Setup.exe` → Properties → Digital Signatures. Never commit the certificate or its password. Do not use a self-signed certificate for public releases; Windows treats it like an unsigned file.
 
 ---
 
@@ -152,12 +233,15 @@ Beyond the hull, the **port EVA hatch** opens onto a spacewalk route: mine the a
 - **Procedural station.** Decks, rooms, fixtures, signage and textures are generated from data in `src/world.js`, so a new area is a data entry plus its fittings.
 - **Web Audio.** All station sound is synthesised at runtime.
 - **localStorage saves.** The career day, duties, rotation, clock, performance, life stats, wardrobe, records and a waiting review survive a closed tab. The briefing offers the saved day back.
-- **No dependencies.** `serve.mjs` is a 40-line static server with no packages.
+- **No runtime dependencies.** `serve.mjs` is a 40-line static server with no packages. The Windows app uses Tauri (a dev dependency at build time) and the WebView2 runtime that ships with Windows 10 and 11.
 
 ```text
 index.html          entry point and all HUD/overlay markup
 styles.css          the station's visual language
 serve.mjs           static dev server
+downloads/          HELIX-Setup.exe and its checksum (served by the Download button)
+scripts/            desktop bundle, installer and signing scripts
+src-tauri/          Tauri desktop shell, Windows installer config and icons
 src/
   main.js           boot, Job Centre, resume flow
   game.js           the main loop and game state

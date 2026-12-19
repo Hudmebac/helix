@@ -609,8 +609,12 @@ kbd {
   padding: 8px 0 2px;
 }
 .intro-actions .fineprint { margin: 0; max-width: 460px; line-height: 1.5; }
-}
 .intro-actions .btn { min-width: 320px; max-width: 100%; justify-content: center; white-space: normal; line-height: 1.5; }
+.intro-actions a.btn { display: flex; text-decoration: none; }
+.intro-actions .btn.download { border-color: rgba(98, 230, 255, 0.38); color: var(--cyan); }
+.intro-actions .btn.download:hover { background: rgba(98, 230, 255, 0.14); }
+.download-note { margin: 0; font-size: 8.5px; letter-spacing: 0.12em; color: #6f8794; }
+@media (max-height: 520px) { .download-note { display: none; } }
 
 /* station job board + operations status */
 .jobs-panel { width: min(820px, 100%); }
@@ -1424,6 +1428,12 @@ kbd {
   .firstshift { margin-bottom: 6px; }
   .intro-actions { padding-top: 6px; }
   .intro { padding: 14px 30px; }
+}
+
+/* On narrow screens the briefing's buttons span the width, so keep the whole
+   pinned row above the host badge band in the bottom-right corner. */
+@media (max-width: 900px) {
+  .intro { padding-bottom: 68px; }
 }
 
 /* ---------- legibility ----------

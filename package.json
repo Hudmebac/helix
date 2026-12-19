@@ -7,6 +7,11 @@
   "scripts": {
     "dev": "node serve.mjs",
     "start": "node serve.mjs",
-    "check": "node --check src/main.js"
+    "check": "node --check src/main.js",
+    "build:web": "node scripts/build-web.mjs",
+    "dist:win": "node scripts/build-installer.mjs"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "^2.13.1"
   }
 }

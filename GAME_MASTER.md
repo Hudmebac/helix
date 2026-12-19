@@ -350,3 +350,23 @@ These signals should adapt guidance and suggestions, not secretly punish the pla
 - no other corner control moves.
 
 **What it replaces:** nothing. No new UI; only the slate position changed.
+
+---
+
+## Pass record — Windows download choice (2026-12-19)
+
+**Player:** New Arrival on the hosted site, and Settling In regulars who want a full-window, offline session.
+
+**Observable problem:** HELIX only runs in a browser. A Windows player cannot install it as an app, choose where it lives, or play without the web tab and its host badge.
+
+**Player value:** one clear choice on the briefing — play in the browser now, or install the Windows app and play offline in its own window.
+
+**Smallest change:** a `DOWNLOAD WINDOWS APP` button on the briefing, clear of the bottom-right host badge, serving a small Windows installer. The installer lets the player pick the folder, adds Start menu and desktop shortcuts, and needs no administrator rights. The game itself is unchanged.
+
+**Success signal:** a Windows player can download Setup.exe, choose a folder, install, and launch HELIX offline from the shortcut; the browser start button still works; the download button stays clear of the Netlify badge; the installer build signs Setup.exe automatically when a code-signing certificate is configured.
+
+**What it simplifies:** it adds no gameplay, account or server. It removes the browser requirement for players who want the app.
+
+**Verified (2026-12-19):** `npm run dist:win` produced a 3.7 MB `downloads/HELIX-Setup.exe`. The generated installer has the choose-folder page and requests no administrator rights. A silent install to a temp folder created `helix.exe`, `uninstall.exe`, a Start menu shortcut and a desktop shortcut; `helix.exe --smoke` exited 0 and reported `loaded http://tauri.localhost/`; uninstall removed the folder and both shortcuts. At 336×464 the download button ends 48px above the host badge band; at 1280×720 it ends 20px above it and does not overlap it sideways. Windows Defender flagged the first LZMA build as a false positive (`Trojan:Win32/Bearfoos.A!ml`); the bzip2 build passed a custom Defender scan. The signing hook signed a test copy with a temporary certificate, which was removed afterward.
+
+**Verdict:** SHIP

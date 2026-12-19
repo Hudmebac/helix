@@ -118,6 +118,11 @@ document.getElementById('jc-roles')?.addEventListener('click', (e) => {
 renderJobCentre();
 fillBriefing();
 renderResume();
+// The installed Windows app has no need to download itself again.
+if (window.__TAURI_INTERNALS__) {
+  $('download-win')?.classList.add('hidden');
+  $('download-note')?.classList.add('hidden');
+}
 // The goals card belongs to a player who has not run a day yet; a returning
 // player gets the resume button instead.
 if (savedDay) document.getElementById('firstshift')?.classList.add('hidden');

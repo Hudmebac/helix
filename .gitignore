@@ -7,3 +7,13 @@ Thumbs.db
 
 # Logs
 *.log
+
+# Desktop build output and local dependencies
+node_modules/
+dist/
+src-tauri/target/
+src-tauri/gen/
+
+# Never commit code-signing material
+*.pfx
+*.p12
