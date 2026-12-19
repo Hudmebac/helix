@@ -388,3 +388,23 @@ These signals should adapt guidance and suggestions, not secretly punish the pla
 **What it simplifies:** it removes the temporary `modeChosen` flag and keeps the existing pause-menu setting.
 
 **Verdict:** SHIP
+
+---
+
+## Pass record — GitHub release hosting (2026-12-19)
+
+**Player:** any Windows player who clicks DOWNLOAD WINDOWS APP on the live site.
+
+**Observable problem:** the live site is built from the GitHub repo and does not serve Setup.exe, so the Download button failed on the live site.
+
+**Player value:** the Download button works on the live site and keeps working for future releases without changing the page.
+
+**Smallest change:** the button links to `https://github.com/Hudmebac/helix/releases/latest/download/HELIX-Setup.exe`. `npm run dist:win` uploads `HELIX-Setup.exe` and `HELIX-Setup.exe.sha256` to the GitHub release for the app version (`v0.1.0`), replacing earlier copies of those assets. The old in-repo `downloads/` folder, Netlify `_headers` file and server attachment rule are removed. No gameplay or screen layout changes.
+
+**Success signal:** the button URL returns the installer without a GitHub login; the file matches the release checksum and the built installer; the downloaded installer installs, launches and uninstalls cleanly; a rebuild replaces the release assets and still passes the checksum check.
+
+**What it simplifies:** the repo no longer stores a 3.7 MB binary and the site no longer needs special headers for it. One build command both builds and publishes.
+
+**Verified (2026-12-19):** `npm run dist:win` created release `v0.1.0` (tag at `a43091a`, not draft or prerelease; the releases/latest endpoint returns it) and uploaded `HELIX-Setup.exe` (3,884,556 bytes) and `HELIX-Setup.exe.sha256` (82 bytes). Without a GitHub login, the latest-download URL returned HTTP 200 with `Content-Disposition: attachment`; the downloaded file matched SHA-256 `cd11a989a50b30f8309feee0b4c1ef886e628f6077b5c9bb4c28013a628059d3` and the `.sha256` asset. A second build replaced the existing assets; GitHub's CDN served the previous installer on the first check and the new one shortly after, so the build now polls the public URL for up to four minutes until both assets match. A downloaded copy installed to a temp folder, `helix.exe --smoke` exited 0 with `loaded http://tauri.localhost/`, and uninstall removed the folder. The dev server serves the page with the release link and returns 404 for the old `/downloads/` path. The installer is unsigned (no certificate configured), and the release notes give the SmartScreen path. Publishing a signed build was not tested in this pass; the existing signing check runs before upload.
+
+**Verdict:** SHIP
