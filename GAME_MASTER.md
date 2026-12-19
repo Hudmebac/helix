@@ -373,18 +373,18 @@ These signals should adapt guidance and suggestions, not secretly punish the pla
 
 ---
 
-## Pass record — A/D default strafe (2026-12-19)
+## Pass record — A/D default turn (2026-12-19)
 
 **Player:** New Arrival, and any returning player with an older saved settings entry.
 
-**Observable problem:** A and D could turn the body instead of strafing for returning players. The code default was strafe, but a saved `turn` mode from an older session kept applying, and the controls text did not name the default.
+**Observable problem:** The requested default was not clear. The code default was strafe, while the player wanted A and D to turn by default with strafe as an option.
 
-**Player value:** A and D move sideways by default, which matches the look controls and the pause menu's first option. Turn is still one click away for players who want it.
+**Player value:** A and D turn left and right by default, and strafe stays one click away in the pause menu.
 
-**Smallest change:** a saved `turn` mode is honored only when the player actually picked a mode. Older saves without that flag fall back to strafe. The controls text now says A/D strafe by default.
+**Smallest change:** the default mode is turn again. A saved `strafe` mode is honored; a missing setting falls back to turn. The controls text now says A/D turn by default and names strafe as the pause-menu option.
 
-**Success signal:** a fresh profile and an old save with `mode: turn` both open with STRAFE active and A/D moving sideways; picking TURN saves it across reloads; picking STRAFE saves that too.
+**Success signal:** a fresh profile opens with TURN active and A/D turning the view; picking STRAFE saves it across reloads; picking TURN saves that too.
 
-**What it simplifies:** it keeps the existing pause-menu setting and only stops an old default from overriding the new one.
+**What it simplifies:** it removes the temporary `modeChosen` flag and keeps the existing pause-menu setting.
 
 **Verdict:** SHIP

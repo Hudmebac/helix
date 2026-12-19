@@ -42,7 +42,7 @@ import { clamp, blocked } from './util.js';
 const HOLD = { console: 1.4, breaker: 1.6, seal: 2.4, airlock: 2.6, pickup: 0.6, comms: 2.0, clamp: 2.0 };
 const RACE_GATE = { halfWidth: 4.6, halfDepth: 3.2 };
 const RACE_START = { halfWidth: 4.8, halfDepth: 4.2 };
-const DEFAULT_SETTINGS = { sens: 1, mode: 'strafe', invertY: false };
+const DEFAULT_SETTINGS = { sens: 1, mode: 'turn', invertY: false };
 const CAREER_SAVE_KEY = 'helix.career';
 
 export class Game {
@@ -4518,9 +4518,8 @@ export class Game {
       const saved = JSON.parse(localStorage.getItem('helix.settings') || '{}');
       return {
         sens: clamp(Number(saved.sens) || DEFAULT_SETTINGS.sens, 0.35, 2.5),
-        // A/D strafe by default. Only keep a saved turn mode when the player
-        // actually picked a mode; older saves do not carry that flag.
-        mode: saved.modeChosen === true && saved.mode === 'turn' ? 'turn' : 'strafe',
+        // A/D turn by default; strafe is an option saved from the pause menu.
+        mode: saved.mode === 'strafe' ? 'strafe' : 'turn',
         invertY: !!saved.invertY,
       };
     } catch {
@@ -4531,8 +4530,7 @@ export class Game {
   setSettings(patch) {
     this.settings = { ...this.settings, ...patch };
     this.settings.sens = clamp(Number(this.settings.sens) || 1, 0.35, 2.5);
-    if (Object.prototype.hasOwnProperty.call(patch, 'mode')) this.settings.modeChosen = true;
-    this.settings.mode = this.settings.mode === 'turn' ? 'turn' : 'strafe';
+    this.settings.mode = this.settings.mode === 'strafe' ? 'strafe' : 'turn';
     try {
       localStorage.setItem('helix.settings', JSON.stringify(this.settings));
     } catch {
