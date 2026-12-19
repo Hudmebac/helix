@@ -8,7 +8,7 @@
 [![Engine](https://img.shields.io/badge/engine-Three.js-000000?style=flat-square)](https://threejs.org)
 [![Build](https://img.shields.io/badge/build-none%20required-2ea44f?style=flat-square)](#run-it)
 [![Platform](https://img.shields.io/badge/platform-browser%20%2B%20Windows-9dffb0?style=flat-square)](#run-it)
-[![Download](https://img.shields.io/badge/download-Windows%20app-62e6ff?style=flat-square)](downloads/HELIX-Setup.exe)
+[![Download](https://img.shields.io/badge/download-Windows%20app-62e6ff?style=flat-square)](https://github.com/Hudmebac/helix/releases/latest/download/HELIX-Setup.exe)
 [![Dependencies](https://img.shields.io/badge/runtime%20dependencies-zero-d97a2b?style=flat-square)](#run-it)
 
 ![HELIX — the Job Centre](shots/readme-hero.png)
@@ -70,7 +70,7 @@ Most station games make you the only person who can save the world. HELIX makes 
 
 Prefer an app window and no browser tab? Install HELIX on Windows:
 
-1. On the start screen, click **DOWNLOAD WINDOWS APP**, or download [`downloads/HELIX-Setup.exe`](downloads/HELIX-Setup.exe) from this repository.
+1. On the start screen, click **DOWNLOAD WINDOWS APP**, or download [HELIX-Setup.exe from the latest GitHub release](https://github.com/Hudmebac/helix/releases/latest/download/HELIX-Setup.exe).
 2. Run `HELIX-Setup.exe`.
 3. Choose the install folder, then click **Install**.
 4. Open **HELIX** from the Start menu or the desktop shortcut. It plays offline.
@@ -82,7 +82,7 @@ No administrator rights are needed. The installer uses the folder you pick (defa
 HELIX is a small independent app, so Windows SmartScreen may say **"Windows protected your PC"** or **"HELIX-Setup.exe isn't commonly downloaded"**. This is a reputation warning, not a virus report.
 
 - Click **More info**, then **Run anyway**.
-- Download only from the hosted game's **DOWNLOAD WINDOWS APP** button or this repository's [`downloads/HELIX-Setup.exe`](downloads/HELIX-Setup.exe). The matching `.sha256` file lets you check the download.
+- Download only from the hosted game's **DOWNLOAD WINDOWS APP** button or this repository's [latest GitHub release](https://github.com/Hudmebac/helix/releases/latest). The release also lists `HELIX-Setup.exe.sha256` so you can check the download.
 - After the installer is signed (see [Code signing](#code-signing)), Windows shows the publisher name instead of "Unknown publisher". SmartScreen can still warn on a new release until the file and publisher build reputation. Microsoft changed EV certificates in 2024, so no certificate removes the first-download prompt immediately.
 - Some antivirus tools, including Windows Defender's machine-learning scanner, can flag any new unsigned installer as a false positive (for example `Trojan:Win32/Bearfoos.A!ml`). This build uses `bzip2` compression and embeds the WebView2 bootstrapper to lower that risk, and a signed installer with an established publisher is the reliable fix. If Defender blocks it, report the file at [Microsoft's file submission page](https://www.microsoft.com/en-us/wdsi/filesubmission). HELIX only writes its own files, its uninstall entry and your chosen Start menu and desktop shortcuts.
 
@@ -115,10 +115,14 @@ npm install
 npm run dist:win
 ```
 
-`npm run dist:win` copies the game into `dist/`, builds the Tauri app and NSIS installer, then writes:
+`npm run dist:win` copies the game into `dist/`, builds the Tauri app and NSIS installer, checks the signature when one is configured, and publishes two assets to the GitHub release for the app version (`v0.1.0` at present):
 
-- `downloads/HELIX-Setup.exe` — the installer served by the website's Download button;
-- `downloads/HELIX-Setup.exe.sha256` — its checksum.
+- `HELIX-Setup.exe` — the installer the website's Download button serves from `https://github.com/Hudmebac/helix/releases/latest/download/HELIX-Setup.exe`;
+- `HELIX-Setup.exe.sha256` — its checksum.
+
+The script creates the release from the default branch if it does not exist yet, removes earlier copies of those two assets in that release, and uploads the new ones. It then downloads the public release asset again and fails unless its SHA-256 matches the build. The repository does not store the installer. Run the build after you push the commit that the release tag should point to.
+
+Publishing needs GitHub write access through `GH_TOKEN` or `GITHUB_TOKEN` (a token with `repo` scope), or a local `git` login that the credential helper can supply. `GITHUB_REPOSITORY=owner/repo` overrides the repository taken from the `origin` remote.
 
 Tauri downloads the NSIS tools on the first build. The installer is an assisted wizard: welcome → choose folder → install → finish, with Start menu and desktop shortcuts. `npm run build:web` only refreshes `dist/`.
 
@@ -152,15 +156,15 @@ npm run dist:win
 
 Optional: `HELIX_SIGN_TIMESTAMP_URL` (default `http://timestamp.digicert.com`).
 
-Tauri runs `node scripts/tauri-sign.mjs %1` as `bundle.windows.signCommand`, so SignTool signs the app exe, the uninstaller and `HELIX-Setup.exe` during the build. After copying, the script runs `signtool verify /pa /v downloads\HELIX-Setup.exe` and fails the build if signing or verification fails. With no certificate configured, the build logs that the installer is unsigned and still completes. `*.pfx` and `*.p12` are ignored by git.
+Tauri runs `node scripts/tauri-sign.mjs %1` as `bundle.windows.signCommand`, so SignTool signs the app exe, the uninstaller and `HELIX-Setup.exe` during the build. Before publishing, the script runs `signtool verify /pa /v` on the built installer and fails if signing or verification fails, so a broken or unsigned build never replaces the release asset when a certificate is configured. With no certificate configured, the build logs that the installer is unsigned and still publishes it. `*.pfx` and `*.p12` are ignored by git.
 
 Check a build by hand:
 
 ```powershell
-signtool verify /pa /v downloads\HELIX-Setup.exe
+signtool verify /pa /v src-tauri\target\release\bundle\nsis\HELIX_0.1.0_x64-setup.exe
 ```
 
-Or right-click `HELIX-Setup.exe` → Properties → Digital Signatures. Never commit the certificate or its password. Do not use a self-signed certificate for public releases; Windows treats it like an unsigned file.
+Or right-click the downloaded `HELIX-Setup.exe` → Properties → Digital Signatures. Never commit the certificate or its password. Do not use a self-signed certificate for public releases; Windows treats it like an unsigned file.
 
 ---
 
@@ -239,8 +243,7 @@ Beyond the hull, the **port EVA hatch** opens onto a spacewalk route: mine the a
 index.html          entry point and all HUD/overlay markup
 styles.css          the station's visual language
 serve.mjs           static dev server
-downloads/          HELIX-Setup.exe and its checksum (served by the Download button)
-scripts/            desktop bundle, installer and signing scripts
+scripts/            desktop bundle, installer, GitHub release publish and signing scripts
 src-tauri/          Tauri desktop shell, Windows installer config and icons
 src/
   main.js           boot, Job Centre, resume flow

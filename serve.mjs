@@ -15,7 +15,6 @@ const TYPES = {
   '.svg': 'image/svg+xml',
   '.ico': 'image/x-icon',
   '.woff2': 'font/woff2',
-  '.exe': 'application/octet-stream',
 };
 
 createServer(async (req, res) => {
@@ -33,7 +32,6 @@ createServer(async (req, res) => {
       'content-type': TYPES[extname(file).toLowerCase()] || 'application/octet-stream',
       'cache-control': 'no-store',
     };
-    if (pathname.startsWith('/downloads/')) headers['content-disposition'] = 'attachment';
     res.writeHead(200, headers);
     res.end(buf);
   } catch {
