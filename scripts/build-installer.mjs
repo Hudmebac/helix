@@ -57,19 +57,53 @@ function releaseNotes(repo, version) {
   return lines.join('\n');
 }
 
-async function fetchPublished(url) {
-  let lastStatus = 'no response';
-  for (let attempt = 1; attempt <= 12; attempt += 1) {
-    const res = await fetch(url, { redirect: 'follow' });
-    if (res.ok) return res;
-    lastStatus = `HTTP ${res.status}`;
-    if (res.status !== 404 && res.status < 500) break;
-    await new Promise((resolveDelay) => setTimeout(resolveDelay, 2500));
+// GitHub's download CDN can serve the previous file for about a minute after
+// an asset is replaced, so poll the public URL until both assets match.
+async function verifyPublished(base, sha256, checksum) {
+  const timeoutMs = 240000;
+  const deadline = Date.now() + timeoutMs;
+  let detail = 'no response';
+  let attempt = 0;
+  while (Date.now() < deadline) {
+    attempt += 1;
+    try {
+      const res = await fetch(`${base}/${ASSET_NAME}`, { redirect: 'follow' });
+      if (res.ok) {
+        const bytes = Buffer.from(await res.arrayBuffer());
+        const hash = createHash('sha256').update(bytes).digest('hex');
+        if (hash === sha256) {
+          const sumRes = await fetch(`${base}/${CHECKSUM_NAME}`, { redirect: 'follow' });
+          if (sumRes.ok) {
+            const sum = (await sumRes.text()).trim();
+            if (sum === checksum.trim()) return attempt;
+            detail = 'the checksum asset still shows the earlier file';
+          } else {
+            detail = `checksum download returned HTTP ${sumRes.status}`;
+          }
+        } else {
+          detail = `download returned ${bytes.length} bytes with SHA-256 ${hash}`;
+        }
+      } else {
+        detail = `download returned HTTP ${res.status}`;
+      }
+    } catch (error) {
+      detail = error.message;
+    }
+    if (Date.now() + 5000 >= deadline) break;
+    if (attempt === 1 || attempt % 6 === 0) {
+      console.log(`Waiting for the public download to update (${detail})...`);
+    }
+    await new Promise((resolveDelay) => setTimeout(resolveDelay, 5000));
   }
-  throw new Error(`Could not download ${url} after publishing (${lastStatus}).`);
+  const error = new Error(
+    `The public download did not match the new installer within ${timeoutMs / 1000}s (${detail}). `
+    + 'The release assets were uploaded; try the public download again shortly.',
+  );
+  error.uploaded = true;
+  throw error;
 }
 
-async function publishRelease({ version, tag, bytes, sha256, checksum, newest }) {
+async function publishRelease({ version, tag, bytes, sha256, checksum }) {
   const repo = getRepo();
   const token = getToken();
   if (!token) {
@@ -138,21 +172,12 @@ async function publishRelease({ version, tag, bytes, sha256, checksum, newest })
   await upload(release.id, CHECKSUM_NAME, Buffer.from(checksum), 'text/plain; charset=utf-8');
 
   const base = `https://github.com/${repo}/releases/latest/download`;
-  const published = await fetchPublished(`${base}/${ASSET_NAME}`);
-  const publishedBytes = Buffer.from(await published.arrayBuffer());
-  const publishedHash = createHash('sha256').update(publishedBytes).digest('hex');
-  if (publishedHash !== sha256) {
-    throw new Error(`The published asset hash ${publishedHash} does not match the built installer ${sha256}.`);
-  }
-  const publishedChecksum = (await (await fetchPublished(`${base}/${CHECKSUM_NAME}`)).text()).trim();
-  if (publishedChecksum !== checksum.trim()) {
-    throw new Error('The published checksum asset does not match the installer.');
-  }
+  const attempts = await verifyPublished(base, sha256, checksum);
 
   console.log(`\nPublished to GitHub release ${tag}:`);
   console.log(`  ${base}/${ASSET_NAME}`);
   console.log(`  ${base}/${CHECKSUM_NAME}`);
-  console.log(`\nDownloaded the public release asset and confirmed its SHA-256 matches the build.`);
+  console.log(`\nDownloaded the public release asset and confirmed its SHA-256 matches the build (${attempts} ${attempts === 1 ? 'check' : 'checks'}).`);
 }
 
 if (!existsSync(cli)) {
@@ -199,9 +224,11 @@ if (signingConfigured()) {
 }
 
 try {
-  await publishRelease({ version, tag, bytes, sha256, checksum, newest });
+  await publishRelease({ version, tag, bytes, sha256, checksum });
 } catch (error) {
   console.error(`\nPublish failed: ${error.message}`);
-  console.error(`The installer was built at ${newest}, but the GitHub release was not updated.`);
+  if (!error.uploaded) {
+    console.error(`The installer was built at ${newest}, but the GitHub release was not updated.`);
+  }
   process.exit(1);
 }

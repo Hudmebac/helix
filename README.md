@@ -120,7 +120,7 @@ npm run dist:win
 - `HELIX-Setup.exe` — the installer the website's Download button serves from `https://github.com/Hudmebac/helix/releases/latest/download/HELIX-Setup.exe`;
 - `HELIX-Setup.exe.sha256` — its checksum.
 
-The script creates the release from the default branch if it does not exist yet, removes earlier copies of those two assets in that release, and uploads the new ones. It then downloads the public release asset again and fails unless its SHA-256 matches the build. The repository does not store the installer. Run the build after you push the commit that the release tag should point to.
+The script creates the release from the default branch if it does not exist yet, removes earlier copies of those two assets in that release, and uploads the new ones. It then polls the public download URL for up to four minutes until the installer's SHA-256 and the checksum asset match the build, and fails if they never match. This wait matters because GitHub's download CDN can serve the earlier file for about a minute after a replacement. The repository does not store the installer. Run the build after you push the commit that the release tag should point to.
 
 Publishing needs GitHub write access through `GH_TOKEN` or `GITHUB_TOKEN` (a token with `repo` scope), or a local `git` login that the credential helper can supply. `GITHUB_REPOSITORY=owner/repo` overrides the repository taken from the `origin` remote.
 
